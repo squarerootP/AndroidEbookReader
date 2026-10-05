@@ -68,7 +68,7 @@ class MainActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         store = LibraryStore(filesDir)
-        dictionary = Dictionary(File(filesDir, "dictionary")); pdf = PdfEngine(this)
+        dictionary = Dictionary(File(filesDir, "dictionary"), BundledDictionary(this)); pdf = PdfEngine(this)
         if (android.os.Build.VERSION.SDK_INT >= 33) onBackInvokedDispatcher.registerOnBackInvokedCallback(android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT) { if (book != null) showLibrary() else finish() }
         showLibrary()
         val restored = savedInstanceState?.getString("bookId")
@@ -725,10 +725,12 @@ class MainActivity : Activity() {
     }
     private fun showDefinition(word: String, context: String = "", source: String = "") {
         val normalized = runCatching { dictionary.normalize(word) }.getOrElse { error(it.message ?: "Select one word."); return }
-        val loading = AlertDialog.Builder(this).setTitle(normalized).setMessage("Looking up the English definition…").setNegativeButton("Cancel", null).create()
+        val loading = AlertDialog.Builder(this).setTitle(normalized).setMessage("Checking the offline dictionary…").setNegativeButton("Cancel", null).create()
         var cancelled = false; loading.setOnDismissListener { cancelled = true }; loading.show()
         networkWorker.execute {
-            val result = runCatching { dictionary.lookup(normalized) }
+            val result = runCatching { dictionary.lookup(normalized) {
+                runOnUiThread { if (!isDestroyed && !cancelled && loading.isShowing) loading.setMessage("Not found offline. Checking the online dictionary…") }
+            } }
             runOnUiThread {
                 if (isDestroyed || cancelled) { loading.dismiss(); return@runOnUiThread }
                 loading.dismiss()
@@ -796,7 +798,7 @@ class MainActivity : Activity() {
     private fun parseJsString(value: String): String? = runCatching { JSONArray("[$value]").getString(0) }.getOrNull()
     private fun showNotices() {
         val notices = assets.open("THIRD_PARTY_LICENSES.txt").bufferedReader().use { it.readText() }
-        val content = text("Study Reader 0.2.0\n\n$notices", 13f).apply { setPadding(dp(20), dp(8), dp(20), dp(16)); setTextIsSelectable(true) }
+        val content = text("Study Reader 0.3.0\n\n$notices", 13f).apply { setPadding(dp(20), dp(8), dp(20), dp(16)); setTextIsSelectable(true) }
         AlertDialog.Builder(this).setTitle("About / licenses").setView(scroll(content)).setPositiveButton("Close", null).show()
     }
     private fun error(message: String) { if (!isDestroyed) AlertDialog.Builder(this).setTitle("Study Reader").setMessage(message).setPositiveButton("OK", null).show() }

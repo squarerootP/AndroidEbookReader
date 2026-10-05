@@ -2,22 +2,22 @@
 
 A minimal Android ebook reader for study and learning. Written in Kotlin, with native Android controls, a local WebView for reflowable text, and Android's PdfRenderer for original PDF pages.
 
-## Version 0.2.0
+## Version 0.3.0
 
-This update adds selectable embedded text over original PDF pages, PDF highlights without reflowing the document, native touch paging, and left/right edge taps. The original PDF file and its layout are preserved.
+This update bundles an English dictionary so Define works offline from the first installation. It retains original PDF text selection and highlights, touch paging, left/right edge taps, and optional vertical scrolling.
 
 - **Page-by-page reading is the default.** Arrow buttons, horizontal swipes, and left/right edge taps turn pages. Vertical scrolling by touch is available in **Aa → Reading mode**.
 - Import DRM-free **EPUB, TXT, PDF, Markdown (.md/.markdown), and DOCX** through Android's file picker. Imported books are copied to private app storage and deduplicated by file content.
 - Choose serif, sans serif, or monospace; adjust size, margins, line spacing, background color, and text color. Paper, white, sepia, and night presets plus custom hex colors are included.
 - Save bookmarks; highlight selected passages; attach and edit notes. Collections are sorted by reading location and have Previous/Next and Go to passage controls.
 - Long-press a word and choose **Define**. English-to-English results include every returned sense, part of speech, phonetic spelling, examples, synonyms, antonyms, and source/license details when supplied by the provider.
-- Cache dictionary results for offline use. Save vocabulary with its source book and surrounding passage.
+- Look up words in the built-in WordNet dictionary first. Use the online dictionary only for missing words; successful online results are saved for later offline use. Save vocabulary with its source book and surrounding passage.
 - Search the whole book, open the contents, resume reading, keep the screen awake, and export annotations or vocabulary as Markdown.
 - Includes a sample reading guide so you can try the reader immediately.
 
 ## Install
 
-The delivered `StudyReader-0.2.0-debug.apk` is a signed development build for **Android 8.0 / API 26 or later**. Transfer it to your Android device and open it to install. Android may ask you to allow installation from the app used to open the APK. It uses the same application ID and signing certificate as the delivered 0.1.0 build, so install it over that version to retain your library and annotations.
+The delivered `StudyReader-0.3.0-debug.apk` is a signed development build for **Android 8.0 / API 26 or later**. Transfer it to your Android device and open it to install. Android may ask you to allow installation from the app used to open the APK. It uses the same application ID and signing certificate as the delivered 0.1.0 and 0.2.0 builds, so install it over your existing version to retain your library and annotations.
 
 This is a first version for evaluation. It has not been published to Google Play. A production release needs a privately managed release signing key, device testing, and the appropriate current Play target API policy.
 
@@ -52,9 +52,13 @@ Import limits: 128 MB source file, 96 MB expanded archive, 16 MB per archive ent
 
 ## Dictionary and privacy
 
-The first version uses the [Free Dictionary API](https://dictionaryapi.dev/). It requires an internet connection for a word's first lookup; previously fetched definitions are retained locally. No API key is required. Entry coverage varies: some senses have no examples, usage notes, or synonyms. The app shows available source content and does not invent missing examples. A richer learner dictionary or an offline licensed dictionary can replace this provider later.
+The APK includes [WordNet 3.0](https://wordnet.princeton.edu/), covering **82,710 single-word headwords** and additional compound terms. Entries include all available senses, parts of speech, synonyms, antonyms, and example sentences. Supported regular and irregular inflections also resolve to a local base form. WordNet concentrates on nouns, verbs, adjectives, and adverbs; some function words, newer terms, and specialized vocabulary are absent. Not every sense has examples or synonyms, and examples may use a synonym that shares the same meaning. Pronunciation is available only when the online fallback supplies it.
 
-Books, preferences, reading positions, notes, bookmarks, highlights, and vocabulary stay on the device. The dictionary service receives only the selected word; the source document and surrounding passage are not uploaded. There is no account, advertising, analytics, or cloud synchronization. Android cloud backup is disabled. Uninstalling the app removes its private library; export your annotations first.
+Define follows this order: **bundled dictionary → previously saved online result → [Free Dictionary API](https://dictionaryapi.dev/)**. A local hit never starts an online lookup, even if an older online result exists. Successful fallback results are retained on the device. No API key is required. Only words missing locally depend on the provider's availability.
+
+No dictionary download or internet connection is needed at installation or first use. The bundled asset is about 8.1 MB compressed; the first lookup installs a verified 25.1 MB searchable database in private storage on a background thread. Later lookups read its index without loading the entire dictionary into memory. Definitions identify whether they came from the built-in dictionary or online cache. The dictionary's full license and attribution are available under **About / licenses**.
+
+Books, preferences, reading positions, notes, bookmarks, highlights, and vocabulary stay on the device. Only an uncached word missing from the bundled dictionary is sent to the dictionary service; the source document and surrounding passage are not uploaded. There is no account, advertising, analytics, or cloud synchronization. Android cloud backup is disabled. Uninstalling the app removes its private library; export your annotations first.
 
 The reader's WebView blocks network access and general file/content access. Imported markup is sanitized. Only bundled reader code can execute, and image requests are restricted to private imported image assets.
 
@@ -84,13 +88,15 @@ node tools/reader-test.cjs
 
 JVM tests cover document conversion, archive/path validation, persistent bookmarks/highlights/settings, dictionary cache behavior, native activity flows, PDF selection geometry, and native touch navigation with Robolectric. Browser checks use real touch input to verify paging, edge taps, vertical scrolling, selection protection, links/highlights, and Android gesture ownership, alongside text anchors and phone/tablet layouts. See the delivered `VALIDATION.md` for results from this build.
 
+The dictionary asset is committed to the repository; normal builds require no dictionary download. To reproduce it with Python's standard library, run `python tools/build_dictionary.py`. The tool downloads WordNet 3.0 to `.tools/dictionary/` on first use, verifies its pinned SHA-256 checksum, preserves sense order/examples/synonyms/lexical antonyms and morphology exceptions, checks SQLite integrity, and writes the compressed asset plus license and provenance metadata. The `.bin` file contains gzip-compressed SQLite data; that suffix prevents Android's asset merger from expanding and renaming a `.gz` file during the build.
+
 ## Code layout
 
 - `MainActivity.kt`: native library, reader controls, settings, annotations, dictionary/vocabulary UI, import/export, and lifecycle.
 - `DocumentParser.kt`: bounded archive reading, EPUB/DOCX conversion, Markdown parsing, inert HTML, and exact DOM text offsets.
 - `BookImporter.kt`: file-picker import, file copy, content hash, and atomic publication of completed imports.
 - `Models.kt` / `LibraryStore.kt`: local data and atomic JSON persistence.
-- `Dictionary.kt`: source lookup, on-device cache, definition presentation, and vocabulary model.
+- `Dictionary.kt` / `BundledDictionary.kt`: local-first dictionary lookup, indexed WordNet data, on-device fallback cache, definition presentation, and vocabulary model.
 - `PdfEngine.kt` / `PdfTextPage.kt` / `ZoomImageView.kt`: original-page rendering, cached text geometry, selection handles/highlights, and native zoom/pan.
 - `ReaderWebView.kt` / `PdfPageAdapter.kt`: native touch paging and lazy vertical PDF scrolling.
 - `assets/reader/`: shared page/scroll layout, text selection, highlights, navigation, and anchor restoration.
@@ -101,7 +107,7 @@ Text locations use section indices plus UTF-16 offsets in sanitized DOM text. Th
 
 1. **OCR for scanned pages**: make image-only educational material selectable and searchable.
 2. **Vocabulary review**: flashcards, spaced repetition, and an Anki-friendly export.
-3. **A complete offline learner dictionary**: richer usage notes, collocations, audio, and reliable offline coverage.
+3. **A richer learner dictionary**: modern vocabulary, more usage notes, collocations, and pronunciation audio.
 4. **Read aloud** using Android text-to-speech and installed voices.
 5. **Library backup/import** for books and stable annotation anchors across devices.
 6. **CBZ support** for illustrated textbooks. HTML/RTF are additional practical formats; proprietary Kindle formats require separate compatibility work and cannot bypass DRM.
@@ -112,6 +118,7 @@ Text locations use section indices plus UTF-16 offsets in sanitized DOM text. Th
 - [PdfBox-Android](https://github.com/TomRoush/PdfBox-Android)
 - [CommonMark Java](https://github.com/commonmark/commonmark-java)
 - [jsoup](https://jsoup.org/)
+- [WordNet source and licensing](https://wordnet.princeton.edu/license-and-commercial-use)
 - [Free Dictionary API](https://dictionaryapi.dev/)
 - [Robolectric](https://github.com/robolectric/robolectric)
 

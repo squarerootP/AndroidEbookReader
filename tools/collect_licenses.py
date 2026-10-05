@@ -27,6 +27,10 @@ for title, url in sources:
             def handle_data(self,data): self.text.append(data)
         parser=Text(); parser.feed(content); content=unescape(''.join(parser.text))
     parts.append(title + '\n' + url + '\n\n' + content.strip())
+wordnet_license = ROOT / 'app/src/main/assets/dictionary/WORDNET_LICENSE.txt'
+if wordnet_license.exists():
+    parts.append('WordNet 3.0 — dictionary data\nhttps://wordnet.princeton.edu/\n\n' + wordnet_license.read_text(encoding='utf-8').strip()
+                 + '\n\nCitation: Christiane Fellbaum (1998, ed.). WordNet: An Electronic Lexical Database. MIT Press.')
 text = '\n\n' + ('\n\n' + '='*72 + '\n\n').join(parts) + '\n'
 (ROOT/'THIRD_PARTY_LICENSES.txt').write_text(text, encoding='utf-8')
 (ROOT/'app/src/main/assets/THIRD_PARTY_LICENSES.txt').write_text(text, encoding='utf-8')

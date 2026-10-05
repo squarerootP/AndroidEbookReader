@@ -1,0 +1,13 @@
+{
+  "source": "WordNet 3.0",
+  "schema": 1,
+  "asset": "wordnet-3.0-v1.bin",
+  "compression": "gzip",
+  "terms": 147306,
+  "singleWords": 82710,
+  "senses": 117659,
+  "bytes": 25141248,
+  "sha256": "c1309435cfd42034acc0d1ddf506b81a3412c4d4a9cb69e31cb427dad7dec7b7",
+  "archiveUrl": "https://raw.githubusercontent.com/nltk/nltk_data/gh-pages/packages/corpora/wordnet.zip",
+  "archiveSha256": "cbda5ea6eef7f36a97a43d4a75f85e07fccbb4f23657d27b4ccbc93e2646ab59"
+}

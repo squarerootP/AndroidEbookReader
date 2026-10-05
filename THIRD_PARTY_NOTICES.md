@@ -13,6 +13,8 @@ The source project uses these libraries; their licenses apply to their respectiv
 | JUnit (tests only) | 4.13.2 | Eclipse Public License 1.0 | https://github.com/junit-team/junit4 |
 | Robolectric (tests only) | 4.14.1 | MIT | https://github.com/robolectric/robolectric |
 
-Free Dictionary API content is retrieved on demand. Dictionary source and license metadata are shown with each entry when present. The app does not redistribute a bulk dictionary. See https://dictionaryapi.dev/ and each returned source for attribution and content licensing.
+The app bundles WordNet 3.0 dictionary data, copyright 2006 Princeton University, under the [WordNet license](https://wordnet.princeton.edu/license-and-commercial-use). The data is converted into a compressed, indexed SQLite database. The full license appears inside that database, in `app/src/main/assets/dictionary/WORDNET_LICENSE.txt`, and in the in-app license notices. Citation: Christiane Fellbaum (1998, ed.). *WordNet: An Electronic Lexical Database*. MIT Press. The source archive, its checksum, and generation instructions are recorded by `tools/build_dictionary.py` and the bundled `metadata.json`.
+
+Free Dictionary API content is retrieved only when no local dictionary entry or saved online result is available. Source and license metadata are shown with each entry when present. See https://dictionaryapi.dev/ and each returned source for attribution and content licensing.
 
 Android SDK, Gradle, OpenJDK, and test-browser downloads are development tools and are excluded from the source delivery. Their respective upstream licenses remain applicable.

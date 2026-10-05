@@ -24,9 +24,11 @@ Tap **＋** below the page to add a bookmark. Open the reader menu to see bookma
 
 An English-to-English dictionary helps you think in English. Read each sense carefully: one word can have several meanings, and the correct meaning depends on the passage.
 
-The dictionary shows definitions, parts of speech, phonetic spelling, examples, synonyms, and antonyms when the source supplies them. All returned senses are included. If a word has no entry, try its base form.
+The built-in dictionary shows definitions, parts of speech, examples, synonyms, and antonyms when available. All returned senses are included. It works offline from the first installation, with no extra download. Supported inflections also resolve to their base forms.
 
-After a lookup, tap **Save word**. The vocabulary notebook stores both the word and the sentence around it. Definitions you have already looked up are cached for offline reading.
+Define checks the built-in dictionary first, then saved online results. Only a word missing locally is sent to the online dictionary. Successful online lookups are also saved for offline reading.
+
+After a lookup, tap **Save word**. The vocabulary notebook stores both the word and the sentence around it.
 
 ## Bring your own books
 
@@ -40,7 +42,7 @@ For PDF, original-page view preserves the layout and allows pinch zoom. Long-pre
 
 Use **Find in book** to locate a word or phrase. Tap the chapter title below the page to open the contents. Export annotations or your vocabulary as Markdown to keep a study record outside the app.
 
-Books, reading positions, preferences, bookmarks, highlights, and vocabulary are stored on your device. Only the word you look up is sent to the dictionary service. Your document and surrounding passage stay local.
+Books, reading positions, preferences, bookmarks, highlights, and vocabulary are stored on your device. Only a word missing from the built-in dictionary and saved results is sent to the dictionary service. Your document and surrounding passage stay local.
 
 ## A small reading habit
 
