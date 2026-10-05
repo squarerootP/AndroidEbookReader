@@ -1,0 +1,24 @@
+:root { --paper:#f7f5ef; --ink:#282c27; --font:serif; --size:20px; --line:1.65; --margin:24px; }
+* { box-sizing:border-box; }
+html,body { margin:0; width:100%; height:100%; background:var(--paper); color:var(--ink); }
+#viewport { width:100%; height:100%; overflow:auto; outline:none; overscroll-behavior:none; scrollbar-width:none; touch-action:pan-y; -webkit-user-select:text; user-select:text; }
+#viewport::-webkit-scrollbar { display:none; }
+#flow { position:relative; min-height:100%; }
+#content { font-family:var(--font); font-size:var(--size); line-height:var(--line); overflow-wrap:anywhere; padding:var(--margin); max-width:860px; margin:0 auto; }
+body.pages #viewport { overflow:hidden; touch-action:none; }
+body.pages #content { position:absolute; left:var(--margin); top:var(--margin); padding:0; margin:0; max-width:none; width:calc(100vw - 2 * var(--margin)); height:calc(100vh - 2 * var(--margin)); column-width:calc(100vw - 2 * var(--margin)); column-gap:calc(2 * var(--margin)); column-fill:auto; }
+p { margin:0 0 1em; orphans:2; widows:2; }
+h1,h2,h3,h4,h5,h6 { line-height:1.25; break-after:avoid; font-weight:600; margin:1.4em 0 .6em; }
+h1 { font-size:1.55em; } h2 { font-size:1.3em; } h3 { font-size:1.15em; }
+#content > :first-child { margin-top:0; }
+img { display:block; max-width:100%; max-height:calc(100vh - 2 * var(--margin)); width:auto; height:auto; object-fit:contain; margin:1em auto; break-inside:avoid; }
+figure { margin:1em 0; break-inside:avoid; } figcaption,caption { font-size:.85em; }
+blockquote { margin:1em 0; padding-left:1em; border-left:3px solid #839589; }
+pre { white-space:pre-wrap; font-size:.85em; padding:.75em; border:1px solid #a8b4aa; }
+code { font-family:monospace; font-size:.9em; }
+table { border-collapse:collapse; width:100%; font-size:.85em; } td,th { border:1px solid #8b9b91; padding:.4em; }
+a { color:inherit; text-decoration:underline; }
+mark { color:#252923; border-radius:2px; padding:0; }
+::selection { background:#a9c8e0; color:#1e292d; }
+.search-hit { background:#b9d6c2; color:#182d20; }
+hr { border:0; border-top:1px solid #a8b4aa; margin:1em 0; }
